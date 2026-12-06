@@ -23,7 +23,7 @@ header{background:var(--blue);color:#fff}
 header .wrap{display:flex;flex-wrap:wrap;align-items:end;justify-content:space-between;gap:8px 24px}
 header h1{font-size:clamp(34px,5vw,52px)}
 header p{margin:0;opacity:.9}
-nav{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:10px;margin-top:22px}
+nav{width:100%;display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:10px;margin-top:22px}
 nav button{all:unset;cursor:pointer;background:var(--photo);color:#141a21;border-radius:10px;padding:8px 6px 6px;text-align:center;font:600 15px/1.2 Barlow,sans-serif;border:3px solid transparent;min-height:44px}
 nav button img{display:block;height:64px;width:100%;object-fit:contain;margin-bottom:4px}
 nav button[aria-current=true]{border-color:var(--red);box-shadow:0 4px 0 rgba(0,0,0,.25)}
@@ -67,6 +67,9 @@ nav button:focus-visible,.opt:focus-visible,.btn:focus-visible{outline:3px solid
 .opt.ko{border-color:var(--red);background:light-dark(#fde6e4,#3a1a18)}
 .fb{margin-top:12px;min-height:1.6em}
 .btn{background:var(--blue);color:#fff;border-color:var(--blue);margin-top:12px;text-align:center}
+.qbtn{display:inline-flex;align-items:center;gap:8px;min-height:48px;padding:10px 22px;border-radius:999px;background:#fff;color:var(--blue);font:700 20px/1 "Barlow Condensed",sans-serif;text-decoration:none;box-shadow:0 4px 0 rgba(0,0,0,.2);align-self:start}
+.qbtn:hover{transform:translateY(-1px)}.qbtn:focus-visible{outline:3px solid #fff;outline-offset:3px}
+[hidden]{display:none!important}
 .note{font-size:14px;color:var(--mute);margin-top:18px}
 @media(max-width:860px){.sheet,.q{grid-template-columns:minmax(0,1fr)}nav{grid-template-columns:repeat(3,minmax(0,1fr))}}
 @media(max-width:480px){.can,.opts{grid-template-columns:minmax(0,1fr)}nav button img{height:48px}}
@@ -77,13 +80,14 @@ nav button:focus-visible,.opt:focus-visible,.btn:focus-visible{outline:3px solid
 <header class="band">
   <div class="wrap">
     <div><h1>Les machines-outils du laboratoire de technologie</h1><p>Leur rôle, comment s'en servir et les conditions de sécurité</p></div>
+    <a class="qbtn" id="qbtn" href="#quiz">Quiz</a>
     <nav id="nav" aria-label="Machines"></nav>
   </div>
 </header>
 
 <main>
-  <section class="band"><div class="wrap sheet" id="sheet"></div></section>
-  <section class="band quiz" id="quiz-zone">
+  <section class="band" id="fiche"><div class="wrap sheet" id="sheet"></div></section>
+  <section class="band quiz" id="quiz-zone" hidden>
     <div class="wrap">
       <div class="qhead"><h2>Quiz : quelle machine choisir ?</h2><span class="score" id="score"></span></div>
       <div id="q"></div>
@@ -204,8 +208,17 @@ function show(id){
   parts.addEventListener('keydown', e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); pick(e.target.closest('li')); } });
 }
 nav.addEventListener('click', e => { const b = e.target.closest('button'); if (b) location.hash = b.dataset.id; });
-const route = () => show(location.hash.slice(1));
-addEventListener('hashchange', route); route();
+const qbtn = document.getElementById('qbtn'), fiche = document.getElementById('fiche'), qzone = document.getElementById('quiz-zone');
+let last = '';
+const route = () => {
+  const h = location.hash.slice(1);
+  const isQ = h === 'quiz';
+  fiche.hidden = isQ; nav.hidden = isQ; qzone.hidden = !isQ;
+  qbtn.textContent = isQ ? '← Retour aux machines' : 'Quiz';
+  qbtn.setAttribute('href', isQ ? '#' + (last || M[0].id) : '#quiz');
+  if (isQ) { start(); scrollTo(0, 0); } else { last = h; show(h); }
+};
+addEventListener('hashchange', route);
 
 /* Quiz */
 const qz = document.getElementById('q'), sc = document.getElementById('score');
@@ -237,7 +250,7 @@ function end(){
   sc.textContent = '';
   qz.innerHTML = `<p class="qt" style="margin-top:16px">Score : ${good} / ${order.length}</p><p>${good === order.length ? 'Parfait, tu connais les machines de l’atelier !' : good >= order.length / 2 ? 'Bien ! Relis les fiches des machines où tu t’es trompé.' : 'Relis les fiches machine, puis recommence.'}</p><button class="btn" id="again">Recommencer</button>`;
 }
-start();
+route();
 }
 </script>
 </body>
