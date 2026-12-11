@@ -2,6 +2,8 @@
 <html lang="fr">
 <head>
 <meta charset="utf-8">
+<meta name="author" content="Vincent Larue">
+<!-- Programme conçu par Vincent Larue -->
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Les machines-outils du laboratoire de technologie</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -73,6 +75,9 @@ nav button:focus-visible,.opt:focus-visible,.btn:focus-visible{outline:3px solid
 .qbtn{justify-self:end;white-space:nowrap;display:inline-flex;align-items:center;gap:8px;min-height:48px;padding:10px 22px;border-radius:999px;background:#fff;color:var(--blue);font:700 20px/1 "Barlow Condensed",sans-serif;text-decoration:none;box-shadow:0 4px 0 rgba(0,0,0,.2);align-self:start}
 .qbtn:hover{transform:translateY(-1px)}.qbtn:focus-visible{outline:3px solid #fff;outline-offset:3px}
 [hidden]{display:none!important}
+.foot{display:flex;justify-content:flex-end;align-items:center;gap:10px;padding:10px max(4vw,16px) 14px;font-size:14px;color:var(--mute)}
+.auteur{all:unset;cursor:pointer;border:1px solid var(--line);border-radius:999px;padding:3px 12px;font-size:13px;color:var(--mute)}
+.auteur:hover,.auteur[aria-expanded=true]{color:var(--blue);border-color:var(--blue)}.auteur:focus-visible{outline:3px solid var(--blue);outline-offset:2px}
 .qbtn .sm{display:none}@media(max-width:640px){.qbtn .lg{display:none}.qbtn .sm{display:inline}}
 .note{font-size:14px;color:var(--mute);margin-top:18px}
 @media(max-width:860px){.sheet,.q{grid-template-columns:minmax(0,1fr)}nav{grid-template-columns:repeat(3,minmax(0,1fr))}}
@@ -98,6 +103,8 @@ nav button:focus-visible,.opt:focus-visible,.btn:focus-visible{outline:3px solid
     </div>
   </section>
 </main>
+
+<footer class="foot"><button class="auteur" id="auteur" aria-expanded="false" aria-controls="auteur-txt">Auteur</button><span id="auteur-txt" hidden>Programme conçu par Vincent Larue</span></footer>
 
 <svg width="0" height="0" style="position:absolute" aria-hidden="true">
   <defs>
@@ -270,6 +277,7 @@ function end(){
   sc.textContent = '';
   qz.innerHTML = `<p class="qt" style="margin-top:16px">Score : ${good} / ${order.length}</p><p>${good === order.length ? 'Parfait, tu connais les machines de l’atelier !' : good >= order.length / 2 ? 'Bien ! Relis les fiches des machines où tu t’es trompé.' : 'Relis les fiches machine, puis recommence.'}</p><button class="btn" id="again">Recommencer</button>`;
 }
+document.getElementById('auteur').addEventListener('click', e => { const t = document.getElementById('auteur-txt'), open = t.hidden; t.hidden = !open; e.currentTarget.setAttribute('aria-expanded', open); });
 route();
 }
 </script>
